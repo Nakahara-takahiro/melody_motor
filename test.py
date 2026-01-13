@@ -1,47 +1,83 @@
 import machine
 import time
+from notes import notes
+import melody
 
-# ピン設定
-DIR_PIN = 19
-STEP_PIN = 18
+DIR_PIN = 18
+STEP_PIN = 19
 
 dir_pin = machine.Pin(DIR_PIN, machine.Pin.OUT)
 step_pin = machine.Pin(STEP_PIN, machine.Pin.OUT)
 
-# 音階と周波数の対応 (Hz)
-# A4=440Hzを基準とした中央ハ（C4）からの周波数
+dir_pin.value(1)
+'''
 notes = {
-    "do": 261.63,
-    "re": 293.66,
-    "mi": 329.63,
-    "fa": 349.23,
-    "so": 392.00,
-    "la": 440.00,
-    "si": 493.88,
-    "Do": 523.25
+    # --- C3（1オクターブ下）---
+    "C3": 131,
+    "D3": 147,
+    "E3": 165,
+    "F3": 175,
+    "G3": 196,
+    "A3": 220,
+    "B3": 247,
+
+    # --- C4（基準）---
+    "C4": 262,
+    "D4": 294,
+    "E4": 330,
+    "F4": 349,
+    "G4": 392,
+    "A4": 440,
+    "A#4": 466, "Bb4": 466,
+    "B4": 494,
+
+    # --- C5（1オクターブ上）---
+    "C5": 523,
+    "D5": 587,
+    "E5": 659,
+    "F5": 698,
+    "G5": 784,
+    "A5": 880,
+    "A#5": 932, "Bb5": 932,
+    "B5": 988,
+
+    # --- 休符 ---
+    "REST": 0
+}
+'''
+
+BPM = 90
+quarter = 60 / BPM
+
+note_len = {
+    "1": quarter * 4,        # 全音符
+    "2": quarter * 2,        # 二分音符
+    "4": quarter,            # 四分音符
+    "8": quarter / 2,        # 八分音符
+
+    # --- 付点音符 ---
+    "4.": quarter * 1.5,     # 付点四分
+    "8.": quarter * 0.75,    # 付点八分
+    "2.": quarter * 3,       # 付点二分
 }
 
-def play_note(frequency, duration):
-    # ステッピングモーターを特定の周波数で駆動
-    # 周期 (秒) = 1 / 周波数
-    # パルス間隔 (秒) = 周期 / 2
-    if frequency == 0:
+def play_note(freq, duration):
+    if freq == 0:
+        # 休符：そのまま待つ
         time.sleep(duration)
         return
 
-    interval = (1 / frequency) / 2
-    steps = int(duration / (interval * 2)) # 再生時間内のステップ数
+    period_us = int(1_000_000 / freq)
+    half_us = period_us // 2
+    steps = int((duration * 1_000_000) / period_us)
 
     for _ in range(steps):
         step_pin.value(1)
-        time.sleep(interval)
+        time.sleep_us(5)          # STEP HIGH 幅
         step_pin.value(0)
-        time.sleep(interval)
+        time.sleep_us(half_us)
 
-# ドレミファソラシドを演奏
-melody = ["do", "re", "mi", "fa", "so", "la", "si", "Do"]
-for note_name in melody:
-    frequency = notes[note_name]
-    print(f"Playing {note_name} at {frequency} Hz")
-    play_note(frequency, 0.5) # 各音符を0.5秒間再生
+for note, length in melody.melody:
+    print(note, length)
+    play_note(notes[note], note_len[length])
 
