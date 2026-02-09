@@ -1,7 +1,7 @@
 import machine
 import time
 from notes import notes
-import melody
+import melody_test
 
 DIR_PIN = 18
 STEP_PIN = 19
@@ -77,7 +77,7 @@ def play_note(freq, duration):
         step_pin.value(0)
         time.sleep_us(half_us)
 
-for note, length in melody.melody:
+for note, length in melody_test.melody:
     print(note, length)
     play_note(notes[note], note_len[length])
 

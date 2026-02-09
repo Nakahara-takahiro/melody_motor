@@ -1,5 +1,8 @@
 *.mid
 canon.py
 elise.py
+elise_data.py
 unmei.py
+unmei_data.py
 melody.py
+canon_data.py
